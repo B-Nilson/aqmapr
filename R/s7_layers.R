@@ -287,10 +287,10 @@ WMSLayer <- new_class(
     legend_url = class_character |>
       new_property(
         setter = \(self, value) {
-          if (length(value) == 0) {
-            value <- self@url |>
-              make_wms_legend_url(self@layer, self@style)
-          } else if (is.na(value)) {
+          if (length(value) > 1L) {
+            stop("legend_url must contain at most one URL", call. = FALSE)
+          }
+          if (length(value) == 0L || is.na(value)) {
             value <- self@url |>
               make_wms_legend_url(self@layer, self@style)
           }
@@ -312,7 +312,11 @@ WMSLayer <- new_class(
     legend_heading_only = new_property(
       class_logical,
       default = FALSE,
-      validator = validator_len_1
+      validator = \(value) {
+        if (length(value) != 1L || is.na(value)) {
+          "must be TRUE or FALSE"
+        }
+      }
     )
   )
 )
