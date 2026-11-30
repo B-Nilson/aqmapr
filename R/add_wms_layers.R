@@ -41,7 +41,8 @@ make_wms_layers <- function(
   if (is.null(names(layers))) {
     names(layers) <- layers
   }
-  # Combine and recyle inputs as needed
+  if (length(legend_urls) == 0L) legend_urls <- NA_character_
+  # Combine and recycle inputs as needed
   inputs <- unname(layers) |>
     data.frame(
       layer = _,
