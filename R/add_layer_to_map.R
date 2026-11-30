@@ -145,7 +145,12 @@ S7::method(add_to_map, PolygonLayer) <- function(layer, map) {
 #' @include s7_layers.R
 S7::method(add_to_map, WMSLayer) <- function(layer, map) {
   # TODO: add subtitle using <small></small>
-  legend_template <- "<strong>%s</strong><br/><img src = '%s'/>"
+  legend_html <- as.character(htmltools::tags$strong(layer@group))
+  if (nzchar(layer@legend_url)) {
+    legend_html <- paste0(legend_html, "<br/>", as.character(
+      htmltools::tags$img(`data-legend-src` = layer@legend_url)
+    ))
+  }
   on_render_template <- "function(el, x) {
     toggleLegend('%s', %s);
     this.on('overlayadd', (e) => {if (e.name === '%s') toggleLegend('%s', true)});
@@ -155,7 +160,7 @@ S7::method(add_to_map, WMSLayer) <- function(layer, map) {
   pane_name <- is.list(layer@pane) |>
     ifelse(layer@pane$name, layer@pane)
 
-  map |>
+  map <- map |>
     leaflet::addWMSTiles(
       baseUrl = layer@url,
       layers = layer@layer,
@@ -168,13 +173,16 @@ S7::method(add_to_map, WMSLayer) <- function(layer, map) {
         pane = pane_name,
         className = layer@class_name
       )
-    ) |>
+    )
+  if (!nzchar(layer@legend_url) && !layer@legend_heading_only) {
+    return(map)
+  }
+  map |>
     # Add legend
     leaflet::addControl(
       layerId = layer@group |>
         stringr::str_replace_all("[ .,']", "_"),
-      html = legend_template |>
-        sprintf(layer@group, layer@legend_url),
+      html = legend_html,
       position = layer@legend_position
     ) |>
     # Link legend to layer control
