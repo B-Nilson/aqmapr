@@ -298,7 +298,6 @@ WMSLayer <- new_class(
           return(self)
         }
       ),
-    legend_heading_only = new_property(class_logical, default = FALSE, validator = validator_len_1),
     format = class_character |>
       new_property(
         default = "image/png",
@@ -309,6 +308,11 @@ WMSLayer <- new_class(
         default = "1.1.1",
         validator = validator_len_1
       ),
-    crs = class_character
+    crs = class_character,
+    legend_heading_only = new_property(
+      class_logical,
+      default = FALSE,
+      validator = validator_len_1
+    )
   )
 )
