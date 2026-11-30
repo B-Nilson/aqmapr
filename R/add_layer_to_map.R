@@ -144,7 +144,6 @@ S7::method(add_to_map, PolygonLayer) <- function(layer, map) {
 # Define method to add WMS layer to map
 #' @include s7_layers.R
 S7::method(add_to_map, WMSLayer) <- function(layer, map) {
-  # TODO: add subtitle using <small></small>
   legend_html <- as.character(htmltools::tags$strong(layer@group))
   if (nzchar(layer@legend_url)) {
     legend_html <- paste0(legend_html, "<br/>", as.character(
@@ -152,9 +151,12 @@ S7::method(add_to_map, WMSLayer) <- function(layer, map) {
     ))
   }
   on_render_template <- "function(el, x) {
-    toggleLegend('%s', %s);
-    this.on('overlayadd', (e) => {if (e.name === '%s') toggleLegend('%s', true)});
-    this.on('overlayremove', (e) => {if (e.name === '%s') toggleLegend('%s', false);});
+    const map = this;
+    const groupName = '%s';
+    const group = map.layerManager.getLayerGroup(groupName, false);
+    const sync = () => toggleLegend(groupName, !!group && map.hasLayer(group));
+    sync();
+    map.on('layeradd layerremove', (e) => {if (e.layer === group) sync();});
   }"
 
   pane_name <- is.list(layer@pane) |>
@@ -193,11 +195,6 @@ S7::method(add_to_map, WMSLayer) <- function(layer, map) {
     htmlwidgets::onRender(
       on_render_template |>
         sprintf(
-          layer@group |> escape_symbol("'"),
-          tolower(layer@display_by_default),
-          layer@group |> escape_symbol("'"),
-          layer@group |> escape_symbol("'"),
-          layer@group |> escape_symbol("'"),
           layer@group |> escape_symbol("'")
         )
     )
