@@ -258,7 +258,8 @@ PolygonLayer <- new_class(
 #' @inheritParams LeafletLayer
 #' @param url character. Base URL of the WMS service.
 #' @param layer,style character. Name of the layer/style to display from the WMS service.
-#' @param legend_url character. URL of the legend to display when the layer is visible.
+#' @param legend_url character. URL of the legend; missing values generate a URL, and an empty string disables the image.
+#' @param legend_heading_only logical. Retain a text-only control when the legend URL is empty.
 #' @param legend_position character. Position of the legend to display for the layer. Must be one of "bottomleft", "bottomright", "topleft", "topright".
 #' @param format character. Format of the layer (e.g. image/png).
 #' @param version character. Version of the WMS service. Defaults to "1.1.1".
@@ -297,6 +298,7 @@ WMSLayer <- new_class(
           return(self)
         }
       ),
+    legend_heading_only = new_property(class_logical, default = FALSE, validator = validator_len_1),
     format = class_character |>
       new_property(
         default = "image/png",
