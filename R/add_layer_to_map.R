@@ -171,6 +171,7 @@ S7::method(add_to_map, WMSLayer) <- function(layer, map) {
   id <- stringr::str_replace_all(group, "[ .,']", "_")
   spec <- list(group = group, url = layer@legend_url, position = layer@legend_position)
   registry <- attr(map, "aqmapr_wms_legends", exact = TRUE)
+  if (is.null(registry)) registry <- list()
   if (!is.null(registry[[id]])) {
     if (!identical(registry[[id]], spec)) {
       stop("Conflicting WMS legend controls for group: ", group, call. = FALSE)
