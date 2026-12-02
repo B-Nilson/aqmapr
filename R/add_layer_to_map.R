@@ -144,18 +144,10 @@ S7::method(add_to_map, PolygonLayer) <- function(layer, map) {
 # Define method to add WMS layer to map
 #' @include s7_layers.R
 S7::method(add_to_map, WMSLayer) <- function(layer, map) {
-  # TODO: add subtitle using <small></small>
-  legend_template <- "<strong>%s</strong><br/><img src = '%s'/>"
-  on_render_template <- "function(el, x) {
-    toggleLegend('%s', %s);
-    this.on('overlayadd', (e) => {if (e.name === '%s') toggleLegend('%s', true)});
-    this.on('overlayremove', (e) => {if (e.name === '%s') toggleLegend('%s', false);});
-  }"
-
   pane_name <- is.list(layer@pane) |>
     ifelse(layer@pane$name, layer@pane)
 
-  map |>
+  map <- map |>
     leaflet::addWMSTiles(
       baseUrl = layer@url,
       layers = layer@layer,
@@ -168,29 +160,45 @@ S7::method(add_to_map, WMSLayer) <- function(layer, map) {
         pane = pane_name,
         className = layer@class_name
       )
-    ) |>
-    # Add legend
-    leaflet::addControl(
-      layerId = layer@group |>
-        stringr::str_replace_all("[ .,']", "_"),
-      html = legend_template |>
-        sprintf(layer@group, layer@legend_url),
-      position = layer@legend_position
-    ) |>
-    # Link legend to layer control
-    include_scripts(
-      paths = system.file("js/toggle_legend.js", package = "aqmapr"),
-      as_reference = FALSE
-    ) |>
-    htmlwidgets::onRender(
-      on_render_template |>
-        sprintf(
-          layer@group |> escape_symbol("'"),
-          tolower(layer@display_by_default),
-          layer@group |> escape_symbol("'"),
-          layer@group |> escape_symbol("'"),
-          layer@group |> escape_symbol("'"),
-          layer@group |> escape_symbol("'")
-        )
     )
+  if (!nzchar(layer@legend_url) && !layer@legend_heading_only) {
+    return(map)
+  }
+  group <- layer@group
+  if (length(group) != 1L || is.na(group) || !nzchar(group)) {
+    stop("WMS legends require a non-empty group", call. = FALSE)
+  }
+  id <- stringr::str_replace_all(group, "[ .,']", "_")
+  spec <- list(group = group, url = layer@legend_url, position = layer@legend_position)
+  registry <- attr(map, "aqmapr_wms_legends", exact = TRUE)
+  if (is.null(registry)) registry <- list()
+  if (!is.null(registry[[id]])) {
+    if (!identical(registry[[id]], spec)) {
+      stop("Conflicting WMS legend controls for group: ", group, call. = FALSE)
+    }
+    return(map)
+  }
+  legend_html <- as.character(htmltools::tags$strong(group))
+  if (nzchar(layer@legend_url)) {
+    legend_html <- paste0(legend_html, "<br/>", as.character(
+      htmltools::tags$img(`data-legend-src` = layer@legend_url)
+    ))
+  }
+  map <- leaflet::addControl(
+    map, layerId = id, html = legend_html, position = layer@legend_position
+  )
+  if (!length(registry)) {
+    map <- include_scripts(
+      map, paths = system.file("js/toggle_legend.js", package = "aqmapr"),
+      as_reference = FALSE
+    )
+  }
+  map <- htmlwidgets::onRender(
+    map,
+    "function(el, x, data) { bindWmsLegend(this, data.group, data.id); }",
+    data = list(group = group, id = id)
+  )
+  registry[[id]] <- spec
+  attr(map, "aqmapr_wms_legends") <- registry
+  map
 }

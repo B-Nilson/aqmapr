@@ -20,7 +20,8 @@ WMSLayer(
   legend_url = character(0),
   format = "image/png",
   version = "1.1.1",
-  crs = character(0)
+  crs = character(0),
+  legend_heading_only = FALSE
 )
 }
 \arguments{
@@ -52,13 +53,15 @@ Default is TRUE.}
 
 \item{layer, style}{character. Name of the layer/style to display from the WMS service.}
 
-\item{legend_url}{character. URL of the legend to display when the layer is visible.}
+\item{legend_url}{character. URL of the legend; missing values generate a URL, and an empty string disables the image.}
 
 \item{format}{character. Format of the layer (e.g. image/png).}
 
 \item{version}{character. Version of the WMS service. Defaults to "1.1.1".}
 
 \item{crs}{character. Coordinate reference system to use for the layer.}
+
+\item{legend_heading_only}{logical. Retain a text-only control when the legend URL is empty.}
 }
 \description{
 Represent a single Web Map Service (WMS) layer to be added to the map via \code{\link[=add_wms_layers]{add_wms_layers()}}

@@ -21,6 +21,8 @@ add_wms_layers <- function(map, wms_layers) {
 #'   layer name(s), class name(s) and style(s) to display at set opacities, legend URL(s) and position(s), layer format(s), and WMS version(s).
 #'   Inputs will be recycled to a common length - single values will be repeated as needed.
 #'   The names of `layers` will be used as the layer group names if present.
+#' @param legend_heading_only Logical vector; retain a text-only control for empty legend URLs.
+#'   Missing legend URLs generate a URL; empty strings disable the legend image.
 #' @return wms_layer object
 #' @export
 make_wms_layers <- function(
@@ -33,12 +35,14 @@ make_wms_layers <- function(
   legend_positions = "bottomleft",
   formats = "image/png",
   versions = "1.1.1",
-  display_by_defaults = FALSE
+  display_by_defaults = FALSE,
+  legend_heading_only = FALSE
 ) {
   if (is.null(names(layers))) {
     names(layers) <- layers
   }
-  # Combine and recyle inputs as needed
+  if (length(legend_urls) == 0L) legend_urls <- NA_character_
+  # Combine and recycle inputs as needed
   inputs <- unname(layers) |>
     data.frame(
       layer = _,
@@ -51,6 +55,7 @@ make_wms_layers <- function(
       legend_position = legend_positions,
       format = formats,
       version = versions,
+      legend_heading_only = legend_heading_only,
       display_by_default = display_by_defaults
     )
 
@@ -64,6 +69,7 @@ make_wms_layers <- function(
         WMSLayer(
           url = inputs$url[i],
           legend_url = inputs$legend_url[i],
+          legend_heading_only = inputs$legend_heading_only[i],
           legend_position = inputs$legend_position[i],
           layer = inputs$layer[i],
           group = group,

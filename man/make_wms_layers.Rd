@@ -14,7 +14,8 @@ make_wms_layers(
   legend_positions = "bottomleft",
   formats = "image/png",
   versions = "1.1.1",
-  display_by_defaults = FALSE
+  display_by_defaults = FALSE,
+  legend_heading_only = FALSE
 )
 }
 \arguments{
@@ -22,6 +23,9 @@ make_wms_layers(
 layer name(s), class name(s) and style(s) to display at set opacities, legend URL(s) and position(s), layer format(s), and WMS version(s).
 Inputs will be recycled to a common length - single values will be repeated as needed.
 The names of \code{layers} will be used as the layer group names if present.}
+
+\item{legend_heading_only}{Logical vector; retain a text-only control for empty legend URLs.
+Missing legend URLs generate a URL; empty strings disable the legend image.}
 }
 \value{
 wms_layer object
